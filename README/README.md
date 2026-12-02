@@ -73,7 +73,17 @@ University-Management-System/
 │   └── presentation.md
 │
 └── screenshots/
-    └── Project implementation screenshots
+    ├── photo_2026-12-02_21-57-05.jpg
+    ├── photo_2026-12-02_21-57-10.jpg
+    ├── photo_2026-12-02_21-57-16.jpg
+    ├── photo_2026-12-02_21-57-20.jpg
+    ├── photo_2026-12-02_21-57-24.jpg
+    ├── photo_2026-12-02_21-57-28.jpg
+    ├── photo_2026-12-02_21-57-31.jpg
+    ├── photo_2026-12-02_21-57-36.jpg
+    ├── photo_2026-12-02_21-57-41.jpg
+    ├── photo_2026-12-02_21-57-46.jpg
+    └── photo_2026-12-02_21-57-49.jpg
 ```
 
 ## 5. PostgreSQL – Relational Database
@@ -194,6 +204,7 @@ All six project queries were executed successfully.
 The project was tested using the course database environment with Docker.
 
 **Prerequisites:**
+
 - Docker Desktop
 - PostgreSQL
 - Neo4j
@@ -210,7 +221,7 @@ Start the PostgreSQL container and connect to the project database:
 psql -U student -d advdb
 ```
 
-From the project root directory, execute the SQL files in the following order:
+From the project root directory, execute the SQL files in the following order while using `psql`:
 
 ```sql
 \i postgres/01_schema.sql
@@ -221,10 +232,12 @@ From the project root directory, execute the SQL files in the following order:
 ```
 
 **Important:**
+
 - Use a clean project database when running the scripts for the first time.
-- The schema and seed scripts should be executed before the advanced features and security scripts.
+- Run the schema and seed scripts before the advanced features and security scripts.
 - The performance script creates and populates a 100,000-row table. Do not execute it repeatedly in the same database without resetting the test environment.
 - The seed script should not be rerun on an already populated database.
+- The commands above assume that the project root directory is the current working directory when `psql` executes the files.
 
 ### 7.2 Neo4j Setup
 
@@ -252,6 +265,7 @@ A dedicated Docker Compose configuration for automatic deployment is not include
 The implementation was tested in PostgreSQL and Neo4j.
 
 **PostgreSQL validation included:**
+
 - Creation of all seven relational tables.
 - Insertion and verification of initial sample data.
 - Execution of functions and stored procedures.
@@ -261,6 +275,7 @@ The implementation was tested in PostgreSQL and Neo4j.
 - Performance analysis using 100,000 event records and execution plans.
 
 **Neo4j validation included:**
+
 - Creation of graph constraints.
 - Verification of node counts.
 - Verification of project relationship counts.

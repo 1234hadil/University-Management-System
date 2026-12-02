@@ -265,6 +265,58 @@ The University Management System combines PostgreSQL and Neo4j in a coherent pol
 
 The project demonstrates that selecting storage technologies according to data structure and query workload can improve clarity and support efficient data access. Future work could include stronger application-level authentication, additional RLS policies, synchronization between PostgreSQL and Neo4j, and broader performance tests with repeated measurements and larger datasets.
 
+## 11. Implementation Evidence and Screenshots
+
+The following screenshots provide visual evidence of the implementation and testing of the PostgreSQL and Neo4j components of the University Management System.
+
+### 11.1 PostgreSQL Implementation
+
+**Figure 1. PostgreSQL database tables**
+
+![PostgreSQL tables](../screenshots/photo_2026-12-02_21-57-05.jpg)
+
+**Figure 2. PostgreSQL functions**
+
+![PostgreSQL functions](../screenshots/photo_2026-12-02_21-57-10.jpg)
+
+**Figure 3. PostgreSQL trigger**
+
+![PostgreSQL trigger](../screenshots/photo_2026-12-02_21-57-16.jpg)
+
+**Figure 4. PostgreSQL views**
+
+![PostgreSQL views](../screenshots/photo_2026-12-02_21-57-20.jpg)
+
+**Figure 5. PostgreSQL security and access control**
+
+![PostgreSQL security](../screenshots/photo_2026-12-02_21-57-24.jpg)
+
+**Figure 6. PostgreSQL performance evaluation**
+
+![PostgreSQL performance](../screenshots/photo_2026-12-02_21-57-28.jpg)
+
+### 11.2 Neo4j Graph Database
+
+**Figure 7. Neo4j graph nodes**
+
+![Neo4j nodes](../screenshots/photo_2026-12-02_21-57-31.jpg)
+
+**Figure 8. Neo4j relationships**
+
+![Neo4j relationships](../screenshots/photo_2026-12-02_21-57-36.jpg)
+
+**Figure 9. Neo4j graph visualization**
+
+![Neo4j graph](../screenshots/photo_2026-12-02_21-57-41.jpg)
+
+**Figure 10. Neo4j query results**
+
+![Neo4j query results](../screenshots/photo_2026-12-02_21-57-46.jpg)
+
+**Figure 11. Neo4j prerequisite relationships**
+
+![Neo4j prerequisites](../screenshots/photo_2026-12-02_21-57-49.jpg)
+
 ## References
 
 - PostgreSQL Documentation. https://www.postgresql.org/docs/

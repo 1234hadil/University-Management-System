@@ -256,6 +256,34 @@ These measurements are from a single lab run and are affected by hardware, cache
 
 Indexes improve read performance but consume storage and add maintenance work to inserts, updates, and deletes. Creating indexes indiscriminately can therefore reduce write throughput and increase storage use. Index selection should be guided by frequently executed queries and measured workloads.
 
+### 8.6 Independent Clean-Environment Rebuild
+
+On 2 December 2026, the PostgreSQL and Neo4j implementations were independently rebuilt from the repository scripts in separate, newly created Docker containers. The original development containers and databases were not modified.
+
+**PostgreSQL clean test (PostgreSQL 18.6):**
+- All five SQL scripts executed successfully in order.
+- Seed-data validation returned 4 departments, 6 students, 4 professors, 6 courses, 6 course assignments, 10 enrollments, and 10 grades.
+- The advanced-features script created its functions, trigger, procedure, view, and materialized view successfully.
+- Security validation confirmed the three application roles and the three RLS policies on `students`.
+- The performance script inserted exactly 100,000 event records and created the date B-tree, tags GIN, and composite student/year/date indexes.
+- Single-run clean-test timings were:
+
+| Query | Before indexing | After indexing |
+|---|---:|---:|
+| Q1: Date filtering | 8.692 ms | 0.460 ms |
+| Q2: Array containment | 19.991 ms | 0.785 ms |
+| Q3: Student/year filtering | 16.958 ms | 0.074 ms |
+
+These clean-test measurements are separate from the earlier lab measurements in Section 8.4. They are environment-specific single-run observations, not replacements for or direct comparisons with the earlier recorded run.
+
+**Neo4j clean test (Neo4j 5):**
+- All four Cypher scripts executed successfully in order.
+- The three uniqueness constraints were verified: `student_id`, `professor_id`, and `course_id`.
+- Final graph counts were verified: 16 nodes (6 Student, 4 Professor, 6 Course) and 19 relationships (10 `ENROLLED_IN`, 6 `TEACHES`, 3 `PREREQUISITE_OF`).
+- All six Cypher query examples executed and returned the expected result sets.
+
+The clean-environment rebuilds passed for both database systems. The test containers were isolated from the original development databases.
+
 ## 9. Discussion
 
 The implementation demonstrates how relational and graph databases can serve different requirements in one application domain. PostgreSQL provides integrity constraints, transactional logic, procedural features, and security controls. Neo4j provides a natural model for traversing connected entities and prerequisite paths.

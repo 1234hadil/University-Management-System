@@ -55,74 +55,26 @@ The design includes one-to-many relationships from departments to students, prof
 
 ### 3.0 Entity-Relationship Diagram
 
-The following diagram summarizes the seven core PostgreSQL entities and their principal relationships. The standalone Mermaid source is also available in [docs/er_diagram.md](../docs/er_diagram.md).
+The diagram summarizes the seven core PostgreSQL entities and their principal relationships. The standalone source is available in [docs/er_diagram.md](../docs/er_diagram.md).
 
 ```mermaid
-erDiagram
-    DEPARTMENTS ||--o{ STUDENTS : has
-    DEPARTMENTS ||--o{ PROFESSORS : employs
-    DEPARTMENTS ||--o{ COURSES : offers
-    PROFESSORS ||--o{ COURSE_ASSIGNMENTS : assigned
-    COURSES ||--o{ COURSE_ASSIGNMENTS : includes
-    STUDENTS ||--o{ ENROLLMENTS : makes
-    COURSES ||--o{ ENROLLMENTS : receives
-    ENROLLMENTS ||--o{ GRADES : has
-    DEPARTMENTS {
-        int department_id PK
-        varchar department_name
-    }
-    STUDENTS {
-        int student_id PK
-        int department_id FK
-        varchar registration_number UK
-    }
-    PROFESSORS {
-        int professor_id PK
-        int department_id FK
-        varchar employee_number UK
-    }
-    COURSES {
-        int course_id PK
-        int department_id FK
-        varchar course_code UK
-    }
-    COURSE_ASSIGNMENTS {
-        int assignment_id PK
-        int professor_id FK
-        int course_id FK
-        varchar academic_year
-    }
-    ENROLLMENTS {
-        int enrollment_id PK
-        int student_id FK
-        int course_id FK
-        varchar academic_year
-    }
-    GRADES {
-        int grade_id PK
-        int enrollment_id FK
-        numeric grade_value
-    }
+flowchart TD
+    D["departments"]
+    S["students"]
+    P["professors"]
+    C["courses"]
+    CA["course_assignments"]
+    E["enrollments"]
+    G["grades"]
+    D -->|"1 to many"| S
+    D -->|"1 to many"| P
+    D -->|"1 to many"| C
+    P -->|"1 to many"| CA
+    C -->|"1 to many"| CA
+    S -->|"1 to many"| E
+    C -->|"1 to many"| E
+    E -->|"1 to many"| G
 ```
-
-
-### 3.1 Normalization and Integrity
-
-The schema separates departments, students, professors, and courses into independent relations. Relationship-specific attributes, such as academic year and assignment date, are stored in associative tables. This avoids repeating professor, student, or course details in every enrollment row.
-
-Primary keys identify rows. Foreign keys preserve referential integrity. Unique constraints prevent duplicate department names, registration numbers, employee numbers, course codes, and duplicate student-course-year or professor-course-year associations. Check constraints validate values such as credits, semester numbers, enrollment status, and grades.
-
-The schema contains seven core tables and is designed to avoid unnecessary duplication of descriptive data.
-
-### 3.2 Composite Type and Array
-
-PostgreSQL composite type `contact_info` groups a phone number and an emergency contact into a structured value used by the `students` table.
-
-The `courses` table includes a `TEXT[]` column named `topics`. This stores a collection of topics associated with each course. The array demonstrates PostgreSQL collection support and can be queried using array operators such as containment.
-
-### 3.3 Inheritance Decision
-
-PostgreSQL table inheritance was not used. The application does not require natural entity subtypes with distinct attributes and shared parent-table behavior. All courses share the same structure, and introducing inherited course tables would add complexity without a clear domain benefit. Ordinary tables, foreign keys, and constraints provide a simpler design.
 
 ## 4. PL/pgSQL and Database Programming
 

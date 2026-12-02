@@ -1,54 +1,216 @@
 # University Management System
+## Advanced Databases – Polyglot Persistence Capstone Project
 
-A polyglot persistence capstone project combining PostgreSQL as the primary relational database and Neo4j as a graph-oriented data store.
+A university management application demonstrating the use of **PostgreSQL** as the primary relational database and **Neo4j** as a graph database.
 
-## 1. Project overview
+The project manages students, professors, departments, courses, course assignments, enrollments, and grades. It combines relational data integrity and transaction management with graph-based relationship modeling and querying.
 
-The system manages university departments, students, professors, courses, teaching assignments, student enrollments and grades.
+---
 
-- **PostgreSQL** stores the authoritative structured data and implements integrity constraints, PL/pgSQL logic, views, security and performance tuning.
-- **Neo4j** represents students, professors and courses as graph nodes, with enrollment, teaching and prerequisite relationships.
+## 1. Project Information
 
-## 2. Project structure
+| Item | Details |
+|---|---|
+| Course | Advanced Databases |
+| Academic Year | 2026–2027 |
+| Institution | Université Constantine 2 – Abdelhamid Mehri |
+| Instructor | Dr. Zakaria Benmounah |
+| Authors | Hadil Bouzid, Draoui Rihab |
+| Project Domain | University Management System |
+| Repository | [University-Management-System](https://github.com/1234hadil/University-Management-System) |
+
+## 2. Project Objectives
+
+The main objectives are to:
+
+- Design and implement a relational database using PostgreSQL.
+- Apply advanced SQL and PL/pgSQL features.
+- Implement constraints, functions, procedures, triggers, and views.
+- Demonstrate database security using roles, privileges, and Row-Level Security (RLS).
+- Model university entities and their relationships using Neo4j.
+- Write and execute Cypher queries.
+- Evaluate query performance using indexes and execution plans.
+- Demonstrate polyglot persistence by using two database technologies for complementary purposes.
+
+## 3. Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| PostgreSQL | Relational database management |
+| PL/pgSQL | Functions, procedures, and triggers |
+| Neo4j | Graph database management |
+| Cypher | Graph queries |
+| Docker | Database environment |
+| SQL | Relational schema and data operations |
+
+## 4. Project Structure
 
 ```text
 University-Management-System/
-├── README.md
+│
+├── Project_CheckList.md
+│
+├── README/
+│   └── README.md
+│
 ├── postgres/
 │   ├── 01_schema.sql
 │   ├── 02_seed_data.sql
 │   ├── 03_advanced_features.sql
 │   ├── 04_security.sql
 │   └── 05_performance.sql
+│
 ├── neo4j/
 │   ├── 01_constraints.cypher
 │   ├── 02_nodes.cypher
 │   ├── 03_relationships.cypher
 │   └── 04_queries.cypher
+│
 ├── report/
 │   └── final_report.md
-└── presentation/
-    └── presentation_outline.md
+│
+├── presentation/
+│   └── presentation.md
+│
+└── screenshots/
+    └── Project implementation screenshots
 ```
 
-## 3. Technologies
+## 5. PostgreSQL – Relational Database
 
-- PostgreSQL 18
-- Neo4j 5
-- Docker / Docker Compose (course laboratory environment)
-- SQL, PL/pgSQL and Cypher
+PostgreSQL is used as the main database to manage the university's structured information.
 
-Use the versions and services supplied by the course laboratory. Do not change the laboratory engine versions.
+### 5.1 Database Schema
 
-## 4. PostgreSQL setup and execution
+The relational database contains seven main tables:
 
-Connect to the project database, then run these files in order on a **clean project database**:
+- `departments`
+- `students`
+- `professors`
+- `courses`
+- `course_assignments`
+- `enrollments`
+- `grades`
+
+The initial dataset includes:
+
+- 4 departments
+- 6 students
+- 4 professors
+- 6 courses
+- 6 course assignments
+- 10 enrollments
+- 10 grades
+
+The academic year used in the dataset is `2026-2027`.
+
+### 5.2 Advanced SQL Features
+
+The project implements several advanced database features:
+
+- **Composite type:** `contact_info`, used to store student contact information.
+- **Array attribute:** `topics TEXT[]`, used to store course topics.
+- **Functions:** `calculate_student_average()` and `check_student_pass()`.
+- **Stored procedure:** `register_student()`, used to register a student in a course.
+- **Trigger:** automatically updates the `updated_at` timestamp when a grade is modified.
+- **View:** `student_course_details`, combining student and course information.
+- **Materialized view:** `student_academic_summary`, providing student academic summaries.
+
+### 5.3 Security
+
+The security configuration includes:
+
+- Application roles: `university_admin`, `professor_user`, and `student_user`.
+- Role-based privileges.
+- Row-Level Security (RLS) policies on the students table.
+- Students can access their own student record through the configured session setting.
+- Professors can read student records.
+- Administrators can manage student records.
+
+**Note:** The session-setting approach used for student identification is intended for demonstration. A production application would require a trusted authentication mechanism and additional security policies for related tables.
+
+### 5.4 Performance Evaluation
+
+A performance experiment was conducted using an `enrollment_events` table containing **100,000 records**.
+
+The project uses three indexes:
+
+- `idx_events_event_date` – B-tree index on event date.
+- `idx_events_tags` – GIN index on tags.
+- `idx_events_student_year_date` – composite B-tree index on student, academic year, and event date.
+
+Execution plans were examined using `EXPLAIN ANALYZE`.
+
+The measured execution time for the date-filtering query decreased from **5.960 ms to 1.783 ms**, approximately a 70.1% reduction in this test.
+
+The before-index execution times for the other two queries were not captured, so no improvement percentage is claimed for them.
+
+## 6. Neo4j – Graph Database
+
+Neo4j is used to represent relationships between university entities.
+
+### 6.1 Graph Model
+
+The graph contains three main node labels:
+
+- `Student`
+- `Professor`
+- `Course`
+
+The project graph contains:
+
+- 6 Student nodes
+- 4 Professor nodes
+- 6 Course nodes
+
+Three uniqueness constraints were created for student, professor, and course identifiers.
+
+### 6.2 Relationships
+
+The project implements three relationship types:
+
+| Relationship | Description | Count |
+|---|---|---:|
+| `ENROLLED_IN` | Connects students to courses | 10 |
+| `TEACHES` | Connects professors to courses | 6 |
+| `PREREQUISITE_OF` | Represents course prerequisites | 3 |
+| **Total** | | **19** |
+
+### 6.3 Cypher Queries
+
+The project includes six queries demonstrating graph database operations, including:
+
+1. Finding professors and the courses they teach.
+2. Finding the courses in which a specific student is enrolled.
+3. Counting students enrolled in each course.
+4. Finding the prerequisites of a course.
+5. Finding prerequisite paths.
+6. Combining professors, courses, and enrolled students.
+
+All six project queries were executed successfully.
+
+## 7. Installation and Execution
+
+The project was tested using the course database environment with Docker.
+
+**Prerequisites:**
+- Docker Desktop
+- PostgreSQL
+- Neo4j
+- PostgreSQL client (`psql`)
+- Neo4j Browser
+
+The SQL and Cypher scripts are provided in this repository. Execute them using the following order.
+
+### 7.1 PostgreSQL Setup
+
+Start the PostgreSQL container and connect to the project database:
 
 ```bash
 psql -U student -d advdb
 ```
 
-Inside `psql`:
+From the project root directory, execute the SQL files in the following order:
 
 ```sql
 \i postgres/01_schema.sql
@@ -58,78 +220,78 @@ Inside `psql`:
 \i postgres/05_performance.sql
 ```
 
-The `\i` paths are relative to the current working directory from which `psql` was launched. If that is inconvenient, use absolute Windows paths, for example:
+**Important:**
+- Use a clean project database when running the scripts for the first time.
+- The schema and seed scripts should be executed before the advanced features and security scripts.
+- The performance script creates and populates a 100,000-row table. Do not execute it repeatedly in the same database without resetting the test environment.
+- The seed script should not be rerun on an already populated database.
 
-```sql
-\i 'C:/Users/USERNAME/Documents/University-Management-System/postgres/01_schema.sql'
-```
+### 7.2 Neo4j Setup
 
-**Important:** these scripts are intended for a fresh project database. Do not run the schema and seed scripts again on the already-populated lab database: they create tables and insert rows. The performance script also creates and fills a 100,000-row table. Keep the existing course lab database and volumes intact unless your instructor explicitly authorizes a separate clean database.
+Start the Neo4j service and open Neo4j Browser:
 
-## 5. Neo4j setup and execution
+[http://localhost:7474](http://localhost:7474)
 
-Open the Neo4j Browser supplied by the lab (commonly `http://localhost:7474`) and sign in using the credentials configured in the local course Compose file.
-
-Run the Cypher files in order:
+Select the `neo4j` database, then execute the Cypher files in this order:
 
 1. `neo4j/01_constraints.cypher`
 2. `neo4j/02_nodes.cypher`
 3. `neo4j/03_relationships.cypher`
 4. `neo4j/04_queries.cypher`
 
-The scripts use `MERGE` for nodes and relationships so repeated execution does not create duplicate entities or identical relationships.
+The scripts create the graph constraints, nodes, relationships, and queries.
 
-## 6. Main PostgreSQL features
+### 7.3 Reproducibility
 
-- Seven normalized relational tables with primary keys, foreign keys, unique constraints and checks.
-- A composite type `contact_info`.
-- An array column `courses.topics`.
-- Two PL/pgSQL functions: `calculate_student_average` and `check_student_pass`.
-- A trigger that maintains `grades.updated_at`.
-- A capacity-aware registration procedure using `SELECT ... FOR UPDATE`.
-- A standard view and a materialized view.
-- Three application roles and a Row-Level Security policy on `students`.
+The repository provides the SQL and Cypher scripts needed to reproduce the database implementation. Some environment preparation and execution steps must be performed manually using the course database environment.
 
-### Concurrency note
+A dedicated Docker Compose configuration for automatic deployment is not included.
 
-The registration procedure locks the selected course row before counting active enrollments. Concurrent calls for the same course are serialized around that lock, preventing two procedure calls from both observing a free seat and exceeding capacity. This protection assumes registrations use the procedure; direct inserts can bypass the capacity check. The unique constraint separately prevents duplicate enrollment of the same student in the same course and academic year.
+## 8. Testing and Validation
 
-## 7. Neo4j graph model
+The implementation was tested in PostgreSQL and Neo4j.
 
-Node labels:
+**PostgreSQL validation included:**
+- Creation of all seven relational tables.
+- Insertion and verification of initial sample data.
+- Execution of functions and stored procedures.
+- Verification of the trigger.
+- Querying the regular and materialized views.
+- Testing role permissions and RLS policies.
+- Performance analysis using 100,000 event records and execution plans.
 
-- `Student`
-- `Professor`
-- `Course`
+**Neo4j validation included:**
+- Creation of graph constraints.
+- Verification of node counts.
+- Verification of project relationship counts.
+- Execution of all six Cypher queries.
+- Verification of prerequisite relationships.
 
-Relationship types:
+The implementation and test evidence are available in the project report and screenshots folder.
 
-- `ENROLLED_IN`
-- `TEACHES`
-- `PREREQUISITE_OF`
+## 9. Team Contributions
 
-Neo4j is used for relationship-centric questions such as finding a student's courses, listing courses taught by a professor, counting students per course and traversing prerequisite paths.
+| Team Member | Main Responsibilities |
+|---|---|
+| Hadil Bouzid | PostgreSQL schema, SQL features, functions, procedure, trigger, views, security, and performance evaluation |
+| Draoui Rihab | Neo4j graph model, constraints, nodes, relationships, and Cypher queries |
 
-## 8. Performance experiment
+Both parts were integrated into the same University Management System project.
 
-The PostgreSQL performance script generates 100,000 event records with `generate_series()`. It captures three query plans before and after creating:
+## 10. Documentation and Evidence
 
-- B-tree index on `event_date`
-- GIN index on the `tags` array
-- Composite B-tree index on `(student_id, academic_year, event_date DESC)`
+- **Final Report:** [report/final_report.md](../report/final_report.md)
+- **Presentation:** [presentation/presentation.md](../presentation/presentation.md)
+- **Screenshots:** [screenshots/](../screenshots/)
 
-The observed execution times from one lab run are recorded in the report. Timings vary with hardware and cache state, so use the actual `EXPLAIN (ANALYZE, BUFFERS)` output when reproducing the experiment.
+The screenshots document the database implementation, query results, security tests, and performance evaluation.
 
-## 9. Security and limitations
+## 11. References
 
-The RLS policy demonstrates row filtering on the `students` table using a session setting. This is a classroom demonstration, not a complete production authentication design. In a production application, the session identity must be established by a trusted authentication layer and users must not be able to forge another student's identifier. Related tables would also need appropriate policies to enforce end-to-end row privacy.
+- [PostgreSQL Official Documentation](https://www.postgresql.org/docs/)
+- [Neo4j Cypher Manual](https://neo4j.com/docs/cypher-manual/current/)
+- Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026–2027.
 
-The prerequisite relationships in Neo4j are illustrative graph data added for demonstrating graph traversal. They are not derived from the relational seed data.
+---
 
-## 10. Reproducibility and safety
-
-For a clean rebuild, use a separate database or an instructor-approved clean lab environment and follow the scripts in order. Do not run destructive Docker volume commands against the active course lab: `docker compose down -v` deletes persistent data.
-
-## 11. Authors
-
-Add the project authors, course name, instructor, institution and academic year here before submission.
+**University Management System – Advanced Databases Project, 2026–2027.**

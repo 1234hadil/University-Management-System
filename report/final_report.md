@@ -53,6 +53,59 @@ The design includes one-to-many relationships from departments to students, prof
 
 ## 3. PostgreSQL Relational Design
 
+### 3.0 Entity-Relationship Diagram
+
+The following diagram summarizes the seven core PostgreSQL entities and their principal relationships. The standalone Mermaid source is also available in [docs/er_diagram.md](../docs/er_diagram.md).
+
+```mermaid
+erDiagram
+    DEPARTMENTS ||--o{ STUDENTS : has
+    DEPARTMENTS ||--o{ PROFESSORS : employs
+    DEPARTMENTS ||--o{ COURSES : offers
+    PROFESSORS ||--o{ COURSE_ASSIGNMENTS : assigned
+    COURSES ||--o{ COURSE_ASSIGNMENTS : includes
+    STUDENTS ||--o{ ENROLLMENTS : makes
+    COURSES ||--o{ ENROLLMENTS : receives
+    ENROLLMENTS ||--o{ GRADES : has
+    DEPARTMENTS {
+        int department_id PK
+        varchar department_name
+    }
+    STUDENTS {
+        int student_id PK
+        int department_id FK
+        varchar registration_number UK
+    }
+    PROFESSORS {
+        int professor_id PK
+        int department_id FK
+        varchar employee_number UK
+    }
+    COURSES {
+        int course_id PK
+        int department_id FK
+        varchar course_code UK
+    }
+    COURSE_ASSIGNMENTS {
+        int assignment_id PK
+        int professor_id FK
+        int course_id FK
+        varchar academic_year
+    }
+    ENROLLMENTS {
+        int enrollment_id PK
+        int student_id FK
+        int course_id FK
+        varchar academic_year
+    }
+    GRADES {
+        int grade_id PK
+        int enrollment_id FK
+        numeric grade_value
+    }
+```
+
+
 ### 3.1 Normalization and Integrity
 
 The schema separates departments, students, professors, and courses into independent relations. Relationship-specific attributes, such as academic year and assignment date, are stored in associative tables. This avoids repeating professor, student, or course details in every enrollment row.

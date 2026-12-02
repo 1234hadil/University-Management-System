@@ -92,6 +92,26 @@ Six Cypher queries demonstrate relationship exploration, aggregation, and prereq
 
 An `enrollment_events` table with 100,000 records was used to examine B-tree, GIN, and composite B-tree indexes with `EXPLAIN ANALYZE`. The measured date-filter query changed from **5.960 ms to 1.783 ms** (about 70.1% lower in this test). Before-index timings for the other two queries were not captured, so no improvement percentage is claimed for them.
 
+## Independent clean-environment validation
+
+On 2 December 2026, all database scripts were rerun from scratch in separate Docker containers without modifying the original development containers.
+
+**PostgreSQL 18.6 clean test**
+- All five SQL scripts executed successfully in order.
+- Seed data counts matched the expected dataset: 4 departments, 6 students, 4 professors, 6 courses, 6 course assignments, 10 enrollments, and 10 grades.
+- Advanced functions, trigger, procedure, view, and materialized view were created successfully.
+- All three application roles and all three student-table RLS policies were verified.
+- The performance script inserted 100,000 events and created the date B-tree, tags GIN, and composite student/year/date indexes.
+- Clean-test execution times (single run): Q1 date filter 8.692 ms before and 0.460 ms after indexing; Q2 tags containment 19.991 ms before and 0.785 ms after; Q3 student/year 16.958 ms before and 0.074 ms after. These are separate clean-test measurements and should not be confused with the earlier lab measurements reported below.
+
+**Neo4j 5 clean test**
+- All four Cypher scripts executed successfully in order.
+- Verified 3 uniqueness constraints: `student_id`, `professor_id`, and `course_id`.
+- Verified 16 nodes (6 Student, 4 Professor, 6 Course) and 19 relationships (10 `ENROLLED_IN`, 6 `TEACHES`, 3 `PREREQUISITE_OF`).
+- All six Cypher query examples returned results successfully.
+
+These clean tests confirm that the repository's database scripts can initialize and populate fresh PostgreSQL and Neo4j environments. The test containers were isolated from the original development databases.
+
 ## Setup and execution
 
 Prerequisites: Docker Desktop, PostgreSQL, Neo4j, `psql`, and Neo4j Browser.

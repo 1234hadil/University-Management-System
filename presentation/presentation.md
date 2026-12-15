@@ -75,7 +75,7 @@ Université Constantine 2 – Abdelhamid Mehri · 2026–2027
 - PostgreSQL scripts and advanced features were exercised in the lab and an isolated test database. The optional scale-up test reached 501.58 MB; baseline performance figures still refer to the 100,000-row benchmark.
 - Neo4j node counts, relationship counts, constraints, and six queries were checked.
 - Security is a teaching demonstration: production requires trusted authentication and broader RLS coverage.
-- Reproducibility requires manual environment preparation; a dedicated Docker Compose deployment is not provided.
+- Core PostgreSQL and Neo4j setup remains based on the course lab environment; the optional Citus bonus now has an isolated Docker Compose profile with one coordinator and two workers. Its performance measurements remain pending until the cluster is run.
 
 ## Slide 12 — Conclusion and future work
 - PostgreSQL provides reliable relational storage and transactional operations.

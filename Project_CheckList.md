@@ -13,20 +13,32 @@ Status updated: 15 December 2026.
 - [x] Optional PostgreSQL scale-up experiment reached 501.58 MB with 930,000 synthetic event rows; this is separate from the 100,000-row benchmark.
 - [x] 12-slide presentation outline and Markdown report are present in the repository.
 - [x] PostgreSQL ER diagram and screenshot evidence are present in the repository.
+- [x] Citus bonus implementation files added on `feature/citus-bonus`: isolated Compose profile, coordinator, two workers, worker-registration SQL, 100,000-row comparison workload, and EXPLAIN benchmark scripts.
+- [x] Citus experiment preserves the original `enrollment_events` table and uses a separate composite primary key that includes the distribution key.
 
 ## Pending before final submission
-- [ ] Optional Citus bonus: requires the instructor/course-provided Citus Docker Compose configuration. No Compose/Citus configuration is currently present in this repository, so no distributed benchmark is claimed.
-- [ ] Generate and review the final PDF report; confirm it is 8–15 pages and all required sections render correctly.
-- [ ] Generate and review the final 10–15-slide PowerPoint file.
+- [ ] Run `docker compose --profile citus up -d` on the target Docker Desktop environment and verify both workers become active.
+- [ ] Execute `citus/sql/01_prepare_data.sql`; verify 100,000 rows in each comparison table and the 32 distributed shards.
+- [ ] Execute `citus/sql/02_compare_performance.sql`; capture the real EXPLAIN plans and timings for Q1 and Q2.
+- [ ] Replace the pending Citus result cells in `citus/README.md` and `report/final_report.md` with measured values and observations.
+- [ ] Regenerate and review the final PDF report; confirm it is 8–15 pages and all required sections render correctly.
+- [ ] Regenerate and review the final 10–15-slide PowerPoint file, including the measured Citus results.
 - [ ] Add the reviewed final PDF and PowerPoint binaries to the repository.
 - [ ] Run the instructor's exact clean-start commands from the supplied course environment and record the result.
 - [ ] Confirm individual-work permission with the instructor, only if required by the course specification.
 
+## Citus design notes
+- Citus is isolated in database `ums_citus_bonus` and exposed on host port `55432`; the core PostgreSQL database and its port are not changed.
+- The benchmark compares a regular coordinator-local table with a distributed table inside the same Citus 15.0.0 / PostgreSQL 18 cluster. It is a controlled educational comparison, not a claim that distributed execution must be faster.
+- Q1 filters on `student_id`, the distribution key. Q2 omits that key and demonstrates cross-shard fan-out.
+- Citus requires a distributed table's primary key and unique constraints to include the distribution column. The bonus uses `PRIMARY KEY (student_id, event_id)`; the original project's event table remains unchanged.
+- No timing result is considered complete until it is captured from a real run on the target machine.
+
 ## Performance notes
-The required performance baseline is the 100,000-row `enrollment_events` experiment. The separate scale-up script appends synthetic audit/event rows and reached 930,000 total rows and a 501.58 MB database in the recorded test. These datasets and measurements must not be mixed.
+The required PostgreSQL performance baseline is the 100,000-row `enrollment_events` experiment. The separate scale-up script appends synthetic audit/event rows and reached 930,000 total rows and a 501.58 MB database in the recorded test. These datasets and measurements must not be mixed.
 
 ## Reproducibility limitation
-The repository contains SQL and Cypher scripts but does not currently contain a Docker Compose deployment configuration. Environment setup is therefore manual until the official course Compose file is added.
+The core PostgreSQL and Neo4j scripts retain their existing lab setup instructions. The optional Citus bonus now has its own isolated Compose profile and reproducible SQL workload under `citus/`.
 
 ## Submission note
-Do not mark the Citus bonus or the final binary deliverables as complete until the Citus comparison has been executed (if the bonus is attempted) and the final PDF/PPTX files have been reviewed and committed.
+Do not mark the Citus comparison or final binary deliverables as fully complete until the cluster has been executed, actual measurements have been recorded, and the final PDF/PPTX have been reviewed and committed.

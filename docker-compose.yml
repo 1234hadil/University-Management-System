@@ -1,0 +1,72 @@
+name: university-management-system
+
+services:
+  citus-worker-1:
+    image: citusdata/citus:15.0.0-pg18
+    container_name: ums-citus-worker-1
+    profiles: ["citus"]
+    restart: unless-stopped
+    environment: &citus_auth
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CITUS_POSTGRES_PASSWORD:-citus_local_only}
+      POSTGRES_DB: ums_citus_bonus
+      PGUSER: postgres
+      PGPASSWORD: ${CITUS_POSTGRES_PASSWORD:-citus_local_only}
+    volumes:
+      - citus_worker_1_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  citus-worker-2:
+    image: citusdata/citus:15.0.0-pg18
+    container_name: ums-citus-worker-2
+    profiles: ["citus"]
+    restart: unless-stopped
+    environment: *citus_auth
+    volumes:
+      - citus_worker_2_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  citus-coordinator:
+    image: citusdata/citus:15.0.0-pg18
+    container_name: ums-citus-coordinator
+    profiles: ["citus"]
+    restart: unless-stopped
+    depends_on:
+      citus-worker-1:
+        condition: service_healthy
+      citus-worker-2:
+        condition: service_healthy
+    environment: *citus_auth
+    command:
+      - postgres
+      - -c
+      - citus.shard_count=32
+      - -c
+      - citus.shard_replication_factor=1
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - citus_coordinator_data:/var/lib/postgresql
+      - ./citus/sql:/scripts:ro
+      - ./citus/sql/00_register_workers.sql:/docker-entrypoint-initdb.d/010-register-workers.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  citus_coordinator_data:
+  citus_worker_1_data:
+  citus_worker_2_data:

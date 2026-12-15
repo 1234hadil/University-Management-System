@@ -41,6 +41,13 @@ The project manages students, professors, departments, courses, course assignmen
 University-Management-System/
 â”œâ”€â”€ README.md
 â”œâ”€â”€ Project_CheckList.md
+â”œâ”€â”€ docker-compose.yml       # optional Citus profile
+â”œâ”€â”€ citus/
+â”‚   â”œâ”€â”€ README.md
+â”‚   â””â”€â”€ sql/
+â”‚       â”œâ”€â”€ 00_register_workers.sql
+â”‚       â”œâ”€â”€ 01_prepare_data.sql
+â”‚       â””â”€â”€ 02_compare_performance.sql
 â”œâ”€â”€ postgres/
 â”‚   â”œâ”€â”€ 01_schema.sql
 â”‚   â”œâ”€â”€ 02_seed_data.sql
@@ -164,7 +171,7 @@ The core PostgreSQL and Neo4j lab environments retain their existing setup instr
 
 ## Optional Citus bonus
 
-The optional Citus experiment is implemented in the `feature/citus-bonus` branch as an isolated environment. It uses the official `citusdata/citus:15.0.0-pg18` image, one coordinator, two workers, and the required `citus` Compose profile.
+The optional Citus experiment is provided as an isolated environment. It uses the official `citusdata/citus:15.0.0-pg18` image, one coordinator, two workers, and the required `citus` Compose profile.
 
 Start it from the repository root with:
 

@@ -179,4 +179,4 @@ Start it from the repository root with:
 docker compose --profile citus up -d
 ```
 
-Follow [citus/README.md](citus/README.md) to verify workers, create the matching 100,000-row local/distributed workloads, and run the EXPLAIN comparison. The benchmark timings are intentionally left pending until that workload is executed on the target Docker machine; no speedup is assumed. The regular PostgreSQL database and original `enrollment_events` table are unchanged.
+Follow [citus/README.md](citus/README.md) to verify workers, create the matching 100,000-row local/distributed workloads, and run the EXPLAIN comparison. The cluster was validated with two active workers and 32 shards. Measured single-run execution times were Q1: 0.236 ms local vs 17.324 ms distributed, and Q2: 3.110 ms local vs 80.060 ms distributed. The distributed setup worked, but coordination and fan-out overhead outweighed parallelism for this 100,000-row workload. See [measured benchmark details](citus/benchmark_results.md). The regular PostgreSQL database and original `enrollment_events` table are unchanged.

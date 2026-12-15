@@ -405,3 +405,6 @@ The real execution times must be captured from the Docker environment. At the ti
 ### 12.4 Execution Status and Reproducibility
 
 The Compose configuration, worker-registration script, data-preparation script, and comparison script are available under `docker-compose.yml` and `citus/`. The remaining validation step is to run the profile, verify two active workers and 32 shards, execute both plans, and insert the observed timings into the result table in `citus/README.md`. The final PDF and PowerPoint should be regenerated after those measurements have been captured.
+
+
+**Citus references:** [Citus 15 PostgreSQL compatibility](https://learn.microsoft.com/en-us/postgresql/citus/help-support?view=citus-15); [Citus distributed-table DDL and key constraints](https://learn.microsoft.com/en-us/postgresql/citus/reference-ddl?view=citus-14); [official Citus Docker images](https://github.com/citusdata/docker).

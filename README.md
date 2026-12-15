@@ -97,7 +97,7 @@ An `enrollment_events` table with 100,000 records was used to examine B-tree, GI
 
 The required performance baseline remains the 100,000-row experiment above. To demonstrate a larger PostgreSQL database, run `postgres/06_scale_to_500mb.sql` only after scripts 01â€“05. It appends synthetic enrollment audit events in batches until the current database reaches at least 500 MiB, then runs `ANALYZE` and reports the resulting size and row count. It is separate from the baseline benchmark and is safe to rerun after the target has been reached. The script must be run against the intended project database.
 
-Neo4j is intentionally left at its natural graph size; no artificial padding is added.
+**Recorded scale-up result (15 December 2026):** the clean PostgreSQL test database `ums_clean` grew from 32 MB to 501.58 MB (displayed by PostgreSQL as 502 MB). The script appended synthetic audit/event records gradually in 5,000-row batches. At completion, `enrollment_events` contained 930,000 rows and occupied approximately 493 MB including its indexes. An intermediate checkpoint was 252.17 MB. These are synthetic audit events, not real student records. This optional size experiment is distinct from the 100,000-row baseline used for the index benchmark. Neo4j is intentionally left at its natural graph size; no artificial padding is added.
 
 ## Independent clean-environment validation
 
@@ -135,7 +135,7 @@ postgres/05_performance.sql
 
 From `psql`, use `\\i path/to/file.sql` for each script. The performance script creates and populates 100,000 rows; do not rerun it on an already populated database. Do not rerun the seed script on an already populated database.
 
-For the optional 500 MiB scale-up experiment, run `postgres/06_scale_to_500mb.sql` once against the target database after the baseline scripts. This operation adds data; it does not delete or rebuild existing records.
+For the optional 500 MiB scale-up experiment, run `postgres/06_scale_to_500mb.sql` against the intended database after scripts 01–05. It appends synthetic audit events in 5,000-row batches and does not delete or rebuild existing records. In the recorded clean test, the database grew from 32 MB to 501.58 MB (502 MB displayed), with 930,000 total `enrollment_events` rows. The original index benchmark remains the separate 100,000-row experiment.
 
 Open [Neo4j Browser](http://localhost:7474), select database `neo4j`, and run the Cypher files in this order: `01_constraints.cypher`, `02_nodes.cypher`, `03_relationships.cypher`, and `04_queries.cypher`.
 

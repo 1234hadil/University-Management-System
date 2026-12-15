@@ -7,7 +7,7 @@ This folder implements the optional distributed PostgreSQL experiment without ch
 - **Citus image:** `citusdata/citus:15.0.0-pg18` (Citus 15.0.0 on PostgreSQL 18).
 - **Cluster:** one coordinator and two worker containers.
 - **Database:** `ums_citus_bonus`, isolated from the regular project database.
-- **Host port:** `55432` (the regular PostgreSQL port 5432 is not reused).
+- **Host port:** `55433` (the regular PostgreSQL port 5432 is not reused).
 - **Distribution:** hash sharding on `student_id`, with 32 shards and replication factor 1.
 - **Workload:** two equivalent tables with 100,000 deterministic synthetic events each.
 
@@ -23,7 +23,7 @@ The bonus dataset uses synthetic student/course identifiers and intentionally ha
 
 Prerequisite: Docker Desktop running with Docker Compose v2.
 
-From the repository root in PowerShell:
+From the repository root in PowerShell (for CMD, use `set "CITUS_POSTGRES_PASSWORD=your-local-password"` before the Compose command):
 
 ```powershell
 $env:CITUS_POSTGRES_PASSWORD = "choose-a-local-password"
@@ -71,16 +71,18 @@ The script runs the same two queries against both tables using `EXPLAIN (ANALYZE
 
 Record the `Execution Time` shown in each plan. Also inspect the distributed plan for Citus worker/task details. Run the comparison more than once if you want to reduce cache effects, and report the run-selection method.
 
-## 5. Results table
+## 5. Measured results
 
-Do not fill this table with assumed results. Add the actual timings from `citus/benchmark_output.txt` after running the commands on the target machine.
+The cluster was executed successfully on the target Docker Desktop environment on 15 December 2026. The coordinator and both workers reported healthy status; both comparison tables contained 100,000 rows and the distributed table contained 32 shards.
 
 | Query | Single-node coordinator | Distributed (2 workers) | Observation |
 |---|---:|---:|---|
-| Q1 — student-scoped | Pending local run | Pending local run | Distribution-key pruning |
-| Q2 — date aggregation | Pending local run | Pending local run | Cross-shard fan-out |
+| Q1 — student-scoped | 0.236 ms | 17.324 ms | One task on worker 1; distributed end-to-end time includes Citus coordination and remote execution. |
+| Q2 — date aggregation | 3.110 ms | 80.060 ms | 32 tasks across the shards; coordinator fan-out and result aggregation dominate this small workload. |
 
-A distributed query is not guaranteed to be faster on a small 100,000-row dataset. Network, task scheduling, and coordinator overhead can outweigh parallel execution. A slowdown is still a valid experimental result and should be explained rather than hidden.
+The distributed plan for Q1 reported `Task Count: 1`; Q2 reported `Task Count: 32`. The worker-side execution time shown inside the plans was 0.133 ms for Q1 and 1.288 ms for the displayed Q2 task, while the overall distributed execution times were 17.324 ms and 80.060 ms respectively. The end-to-end values are the appropriate values to compare with the coordinator-local table.
+
+**Interpretation:** Citus was functionally validated, but it was not faster for this 100,000-row workload. The distributed overhead outweighed parallelism benefits. This is a valid experimental finding, not a failed implementation. The result illustrates why distribution should be justified by larger data volumes or workloads that benefit from parallel execution and shard pruning. Measurements are single-run observations and are affected by cache state, hardware, and container scheduling.
 
 ## 6. Stop the bonus environment
 

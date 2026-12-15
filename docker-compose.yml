@@ -54,7 +54,7 @@ services:
       - -c
       - citus.shard_replication_factor=1
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:55433:5432"
     volumes:
       - citus_coordinator_data:/var/lib/postgresql
       - ./citus/sql:/scripts:ro

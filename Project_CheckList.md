@@ -1,24 +1,32 @@
 # Project completion checklist
 
-Status updated for the submission on 2 December 2026.
+Status updated: 15 December 2026.
 
-## Completed
-- [x] Review the PostgreSQL and Neo4j scripts against the available lab outputs.
-- [x] Add institution, course, instructor, academic year, and author details to the project documentation.
-- [x] Capture screenshots of PostgreSQL, Neo4j, and query/performance results.
-- [x] Push the reviewed project files to the public GitHub repository.
-- [x] Create and embed the PostgreSQL relationship diagram; use GitHub-compatible Mermaid flowchart syntax in `docs/er_diagram.md` and `report/final_report.md`.
-- [x] Prepare the 12-slide PowerPoint deck locally.
-- [x] Generate and upload the PDF submission edition of the report to `report/University_Management_System_Final_Report (1).pdf`.
+## Completed and validated
+- [x] PostgreSQL relational schema, constraints, sample data, advanced SQL features, roles, and RLS.
+- [x] Neo4j graph model, constraints, nodes, relationships, and six Cypher queries.
+- [x] PostgreSQL performance experiment with 100,000 baseline events.
+- [x] Three representative queries run with `EXPLAIN (ANALYZE, BUFFERS)` before and after indexing.
+- [x] B-tree index on `event_date`, GIN index on `tags`, and composite B-tree index on `(student_id, academic_year, event_date DESC)`.
+- [x] Before/after execution-time table and index trade-off discussion documented in `report/final_report.md`.
+- [x] Independent clean-environment rebuilds documented for PostgreSQL 18.6 and Neo4j 5.
+- [x] Optional PostgreSQL scale-up experiment reached 501.58 MB with 930,000 synthetic event rows; this is separate from the 100,000-row benchmark.
+- [x] 12-slide presentation outline and Markdown report are present in the repository.
+- [x] PostgreSQL ER diagram and screenshot evidence are present in the repository.
 
-## Still pending
-- [x] Upload the final PDF report to `report/University_Management_System_Final_Report (1).pdf`.
-- [x] Upload the PowerPoint presentation to `presentation/University_Management_System_Presentation (2).pptx`.
-- [x] Verify all five PostgreSQL scripts from start to finish in a new isolated PostgreSQL 18.6 container and database (`ums-clean-test`): schema, seed data, advanced features, security roles/RLS policies, and 100,000-row performance test.
-- [x] Verify all four Neo4j Cypher scripts from start to finish in a new isolated Neo4j 5 container (`ums-neo4j-clean-test`): 3 uniqueness constraints, 16 nodes, 19 relationships, and successful execution of the six query examples.
-- [x] Complete independent clean-environment rebuilds for both PostgreSQL and Neo4j without modifying the original database containers.
+## Pending before final submission
+- [ ] Optional Citus bonus: requires the instructor/course-provided Citus Docker Compose configuration. No Compose/Citus configuration is currently present in this repository, so no distributed benchmark is claimed.
+- [ ] Generate and review the final PDF report; confirm it is 8–15 pages and all required sections render correctly.
+- [ ] Generate and review the final 10–15-slide PowerPoint file.
+- [ ] Add the reviewed final PDF and PowerPoint binaries to the repository.
+- [ ] Run the instructor's exact clean-start commands from the supplied course environment and record the result.
 - [ ] Confirm individual-work permission with the instructor, only if required by the course specification.
 
-## Submission note
+## Performance notes
+The required performance baseline is the 100,000-row `enrollment_events` experiment. The separate scale-up script appends synthetic audit/event rows and reached 930,000 total rows and a 501.58 MB database in the recorded test. These datasets and measurements must not be mixed.
 
-The repository includes the SQL and Cypher implementation, test evidence, README, Markdown report, ER diagram, final PDF report, and PowerPoint presentation. Independent clean-environment rebuilds for PostgreSQL and Neo4j were completed successfully on 2 December 2026.
+## Reproducibility limitation
+The repository contains SQL and Cypher scripts but does not currently contain a Docker Compose deployment configuration. Environment setup is therefore manual until the official course Compose file is added.
+
+## Submission note
+Do not mark the Citus bonus or the final binary deliverables as complete until the Citus comparison has been executed (if the bonus is attempted) and the final PDF/PPTX files have been reviewed and committed.

@@ -160,3 +160,8 @@ The repository provides the scripts, but environment preparation is manual; a de
 - [PostgreSQL Documentation](https://www.postgresql.org/docs/)
 - [Neo4j Cypher Manual](https://neo4j.com/docs/cypher-manual/current/)
 - Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026â€“2027.
+
+
+## Optional Citus bonus status
+
+The optional Citus distributed-database comparison is **not yet implemented** in this repository. The official course Docker Compose configuration/profile is not present, so no distributed benchmark is claimed. Use the instructor-provided lab configuration rather than substituting an unverified Citus image or deployment. The project’s required PostgreSQL performance benchmark and the separate 500 MB scale-up experiment are documented independently.

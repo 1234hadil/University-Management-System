@@ -41,6 +41,13 @@ The project manages students, professors, departments, courses, course assignmen
 University-Management-System/
 â”œâ”€â”€ README.md
 â”œâ”€â”€ Project_CheckList.md
+â”œâ”€â”€ docker-compose.yml       # optional Citus profile
+â”œâ”€â”€ citus/
+â”‚   â”œâ”€â”€ README.md
+â”‚   â””â”€â”€ sql/
+â”‚       â”œâ”€â”€ 00_register_workers.sql
+â”‚       â”œâ”€â”€ 01_prepare_data.sql
+â”‚       â””â”€â”€ 02_compare_performance.sql
 â”œâ”€â”€ postgres/
 â”‚   â”œâ”€â”€ 01_schema.sql
 â”‚   â”œâ”€â”€ 02_seed_data.sql
@@ -139,7 +146,7 @@ For the optional 500 MiB scale-up experiment, run `postgres/06_scale_to_500mb.sq
 
 Open [Neo4j Browser](http://localhost:7474), select database `neo4j`, and run the Cypher files in this order: `01_constraints.cypher`, `02_nodes.cypher`, `03_relationships.cypher`, and `04_queries.cypher`.
 
-The repository provides the scripts, but environment preparation is manual; a dedicated Docker Compose deployment configuration is not included.
+The core PostgreSQL and Neo4j lab environments retain their existing setup instructions. The optional Citus bonus has an isolated Docker Compose profile with one coordinator and two workers; see [Citus Bonus](citus/README.md).
 
 ## Team contributions
 
@@ -162,6 +169,14 @@ The repository provides the scripts, but environment preparation is manual; a de
 - Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026â€“2027.
 
 
-## Optional Citus bonus status
+## Optional Citus bonus
 
-The optional Citus distributed-database comparison is **not yet implemented** in this repository. The official course Docker Compose configuration/profile is not present, so no distributed benchmark is claimed. Use the instructor-provided lab configuration rather than substituting an unverified Citus image or deployment. The project’s required PostgreSQL performance benchmark and the separate 500 MB scale-up experiment are documented independently.
+The optional Citus experiment is provided as an isolated environment. It uses the official `citusdata/citus:15.0.0-pg18` image, one coordinator, two workers, and the required `citus` Compose profile.
+
+Start it from the repository root with:
+
+```powershell
+docker compose --profile citus up -d
+```
+
+Follow [citus/README.md](citus/README.md) to verify workers, create the matching 100,000-row local/distributed workloads, and run the EXPLAIN comparison. The cluster was validated with two active workers and 32 shards. Measured single-run execution times were Q1: 0.236 ms local vs 17.324 ms distributed, and Q2: 3.110 ms local vs 80.060 ms distributed. The distributed setup worked, but coordination and fan-out overhead outweighed parallelism for this 100,000-row workload. See [measured benchmark details](citus/benchmark_results.md). The regular PostgreSQL database and original `enrollment_events` table are unchanged.

@@ -374,6 +374,51 @@ The following screenshots provide visual evidence of the implementation and test
 - Course laboratory material and project specification.  Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026–2027.
 
 
-## Optional Citus Bonus — Status
 
-The optional Citus bonus is not included as a completed experiment. The current repository does not contain the official course Docker Compose configuration or a Citus profile, and no distributed table or single-node-versus-distributed benchmark has been executed. The bonus must only be added using the instructor-provided course lab configuration, then validated with the prescribed startup command and recorded query measurements.
+## 12. Optional Citus Distributed-Database Bonus
+
+### 12.1 Isolated Cluster
+
+The repository includes an optional Docker Compose profile named `citus`. It starts one Citus coordinator and two worker containers using the pinned image `citusdata/citus:15.0.0-pg18`. The image uses Citus 15.0.0 with PostgreSQL 18. The cluster has its own database, `ums_citus_bonus`, its own named volumes, and a host port of 55433. It does not alter the regular project PostgreSQL database or the Neo4j environment.
+
+The cluster is configured for 32 hash shards and a shard replication factor of 1. The coordinator registers the two workers during first-time initialization. The deployment is started with the course-required command:
+
+```powershell
+docker compose --profile citus up -d
+```
+
+### 12.2 Distribution-Key and Constraint Design
+
+The original PostgreSQL `enrollment_events` table is intentionally left unchanged. Its primary key is based on `event_id` alone, whereas Citus requires primary keys and unique constraints on a distributed table to include the distribution column. The bonus therefore creates an isolated comparison table with the composite primary key `(student_id, event_id)` and distributes it by `student_id`.
+
+Two equivalent 100,000-row synthetic event tables are prepared: a regular coordinator-local PostgreSQL table and a Citus distributed table. Both have matching B-tree, GIN, and composite B-tree indexes. Synthetic identifiers are used so the benchmark does not pretend that generated events correspond to the six sample student and course records. The bonus tables are self-contained and do not add foreign keys to the core database.
+
+### 12.3 Benchmark Workloads
+
+The SQL benchmark compares the same statements against both tables using `EXPLAIN (ANALYZE, BUFFERS, VERBOSE)`:
+
+- **Q1 — Student-scoped query:** filters on `student_id`, the distribution key, and academic year. This tests shard pruning for a student-scoped access pattern.
+- **Q2 — Date-range aggregation:** filters by date without specifying `student_id`. This illustrates cross-shard fan-out and aggregation.
+
+The run used 100,000 matching synthetic rows in each table, 32 hash shards, and two active workers. The measured execution times were:
+
+| Query | Coordinator-local table | Citus distributed table | Citus task behavior |
+|---|---:|---:|---|
+| Q1 — student/year/date filter | 0.236 ms | 17.324 ms | 1 task; shard pruning |
+| Q2 — date-range aggregation | 3.110 ms | 80.060 ms | 32 tasks; cross-shard fan-out |
+
+The Q1 distributed plan reported one task sent to `citus-worker-1`; its worker-side execution time was 0.133 ms. The overall Citus execution time, including dispatch and coordination, was 17.324 ms. Q2 reported 32 tasks; the displayed worker task took 1.288 ms, while the overall distributed execution time was 80.060 ms. The end-to-end execution times are used for the comparison because they include the work required to coordinate distributed execution.
+
+### 12.4 Results and Interpretation
+
+The Citus cluster and workload were successfully validated: the coordinator and both workers were healthy and registered, each comparison table contained 100,000 rows, and the distributed table contained 32 shards. The experiment therefore demonstrates successful distribution, worker registration, shard pruning, and cross-shard query execution.
+
+However, Citus was slower than the coordinator-local table for both tested queries in this experiment. For Q1, the distributed execution took 17.324 ms compared with 0.236 ms locally. For Q2, it took 80.060 ms compared with 3.110 ms locally. The coordination, network, and result-aggregation overhead outweighed the benefit of parallelism for this 100,000-row workload. Q1 still demonstrated shard pruning (one task), while Q2 demonstrated fan-out (32 tasks).
+
+This is a valid experimental result, not a failed implementation. Distributed databases are not automatically faster for small datasets; the benefit depends on workload size, distribution-key alignment, hardware, and coordination overhead. These values are single-run observations from one local Docker environment and are not universal performance guarantees. Repeated measurements and larger datasets would be needed to characterize scaling.
+
+### 12.5 Execution Status and Reproducibility
+
+The Compose profile, worker-registration script, data-preparation script, and comparison script are available under `docker-compose.yml` and `citus/`. The profile was started successfully with the course-required command. The host mapping uses port 55433 in the tested environment because port 55432 was already occupied by another local Docker/WSL process. The benchmark summary is preserved in `citus/benchmark_results.md`; the full local console output was saved as `citus/benchmark_output.txt` during the run.
+
+**Citus references:** [Citus 15 PostgreSQL compatibility](https://learn.microsoft.com/en-us/postgresql/citus/help-support?view=citus-15); [Citus distributed-table DDL and key constraints](https://learn.microsoft.com/en-us/postgresql/citus/reference-ddl?view=citus-14); [official Citus Docker images](https://github.com/citusdata/docker).

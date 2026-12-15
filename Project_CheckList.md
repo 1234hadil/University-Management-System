@@ -17,10 +17,10 @@ Status updated: 15 December 2026.
 - [x] Citus experiment preserves the original `enrollment_events` table and uses a separate composite primary key that includes the distribution key.
 
 ## Pending before final submission
-- [ ] Run `docker compose --profile citus up -d` on the target Docker Desktop environment and verify both workers become active.
-- [ ] Execute `citus/sql/01_prepare_data.sql`; verify 100,000 rows in each comparison table and the 32 distributed shards.
-- [ ] Execute `citus/sql/02_compare_performance.sql`; capture the real EXPLAIN plans and timings for Q1 and Q2.
-- [ ] Replace the pending Citus result cells in `citus/README.md` and `report/final_report.md` with measured values and observations.
+- [x] Run `docker compose --profile citus up -d` on the target Docker Desktop environment; coordinator and both workers became healthy.
+- [x] Execute `citus/sql/01_prepare_data.sql`; verified 100,000 rows in each comparison table and 32 distributed shards.
+- [x] Execute `citus/sql/02_compare_performance.sql`; captured real EXPLAIN plans and timings for Q1 and Q2.
+- [x] Record measured Citus results and interpretation in `citus/README.md`, `citus/benchmark_results.md`, and `report/final_report.md`.
 - [ ] Regenerate and review the final PDF report; confirm it is 8–15 pages and all required sections render correctly.
 - [ ] Regenerate and review the final 10–15-slide PowerPoint file, including the measured Citus results.
 - [ ] Add the reviewed final PDF and PowerPoint binaries to the repository.
@@ -28,11 +28,11 @@ Status updated: 15 December 2026.
 - [ ] Confirm individual-work permission with the instructor, only if required by the course specification.
 
 ## Citus design notes
-- Citus is isolated in database `ums_citus_bonus` and exposed on host port `55432`; the core PostgreSQL database and its port are not changed.
+- Citus is isolated in database `ums_citus_bonus` and exposed on host port `55433`; the core PostgreSQL database and its port are not changed.
 - The benchmark compares a regular coordinator-local table with a distributed table inside the same Citus 15.0.0 / PostgreSQL 18 cluster. It is a controlled educational comparison, not a claim that distributed execution must be faster.
 - Q1 filters on `student_id`, the distribution key. Q2 omits that key and demonstrates cross-shard fan-out.
 - Citus requires a distributed table's primary key and unique constraints to include the distribution column. The bonus uses `PRIMARY KEY (student_id, event_id)`; the original project's event table remains unchanged.
-- No timing result is considered complete until it is captured from a real run on the target machine.
+- Measured single-run timings: Q1 0.236 ms local vs 17.324 ms distributed; Q2 3.110 ms local vs 80.060 ms distributed. The distributed implementation was validated, but the small workload was slower due to coordination and fan-out overhead. See `citus/benchmark_results.md`.
 
 ## Performance notes
 The required PostgreSQL performance baseline is the 100,000-row `enrollment_events` experiment. The separate scale-up script appends synthetic audit/event rows and reached 930,000 total rows and a 501.58 MB database in the recorded test. These datasets and measurements must not be mixed.

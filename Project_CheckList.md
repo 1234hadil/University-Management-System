@@ -21,9 +21,9 @@ Status updated: 15 December 2026.
 - [x] Execute `citus/sql/01_prepare_data.sql`; verified 100,000 rows in each comparison table and 32 distributed shards.
 - [x] Execute `citus/sql/02_compare_performance.sql`; captured real EXPLAIN plans and timings for Q1 and Q2.
 - [x] Record measured Citus results and interpretation in `citus/README.md`, `citus/benchmark_results.md`, and `report/final_report.md`.
-- [ ] Regenerate and review the final PDF report; confirm it is 8–15 pages and all required sections render correctly.
-- [ ] Regenerate and review the final 10–15-slide PowerPoint file, including the measured Citus results.
-- [ ] Add the reviewed final PDF and PowerPoint binaries to the repository.
+- [x] Generate and review the final PDF report; verified 8 pages with the PostgreSQL, Neo4j, performance, scale-up, and Citus sections.
+- [x] Generate and review the final PowerPoint file; verified 12 slides including measured Citus results.
+- [ ] Commit the generated PDF and PowerPoint binaries to the repository (the files are provided separately as final submission downloads).
 - [ ] Run the instructor's exact clean-start commands from the supplied course environment and record the result.
 - [ ] Confirm individual-work permission with the instructor, only if required by the course specification.
 
@@ -41,4 +41,4 @@ The required PostgreSQL performance baseline is the 100,000-row `enrollment_even
 The core PostgreSQL and Neo4j scripts retain their existing lab setup instructions. The optional Citus bonus now has its own isolated Compose profile and reproducible SQL workload under `citus/`.
 
 ## Submission note
-Do not mark the Citus comparison or final binary deliverables as fully complete until the cluster has been executed, actual measurements have been recorded, and the final PDF/PPTX have been reviewed and committed.
+The Citus comparison has been executed and measured. The final PDF (8 pages) and PowerPoint (12 slides) have been generated and reviewed; repository binary upload remains a separate pending step.

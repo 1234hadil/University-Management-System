@@ -69,13 +69,14 @@ Université Constantine 2 – Abdelhamid Mehri · 2026–2027
 - Date-filter query: 5.960 ms before indexing and 1.783 ms after indexing (about 70.1% lower execution time in this run).
 - Before-index timings for the other two lab queries were not captured; no improvement percentage is claimed for them.
 - **Separate optional scale-up:** database size grew from 32 MB to 501.58 MB (502 MB displayed), with 930,000 total synthetic event rows, inserted gradually in 5,000-row batches.
-- Scale-up data is synthetic audit/event data, not real student data; it is separate from the 100,000-row baseline benchmark.
+- **Citus bonus:** 100,000 rows per comparison table, 2 active workers, 32 shards; Q1 0.236 ms local vs 17.324 ms distributed; Q2 3.110 ms local vs 80.060 ms distributed.
+- Citus was functionally successful, but slower at this small scale because coordinator, network, and fan-out overhead outweighed parallelism.
 
 ## Slide 11 — Validation and limitations
 - PostgreSQL scripts and advanced features were exercised in the lab and an isolated test database. The optional scale-up test reached 501.58 MB; baseline performance figures still refer to the 100,000-row benchmark.
 - Neo4j node counts, relationship counts, constraints, and six queries were checked.
 - Security is a teaching demonstration: production requires trusted authentication and broader RLS coverage.
-- Core PostgreSQL and Neo4j setup remains based on the course lab environment; the optional Citus bonus now has an isolated Docker Compose profile with one coordinator and two workers. Its performance measurements remain pending until the cluster is run.
+- Core PostgreSQL and Neo4j setup remains based on the course lab environment; the optional Citus bonus was validated with one coordinator, two active workers, 32 shards, and two 100,000-row tables. The measured Citus comparison is documented; distributed execution was slower for this small workload due to coordination overhead.
 
 ## Slide 12 — Conclusion and future work
 - PostgreSQL provides reliable relational storage and transactional operations.

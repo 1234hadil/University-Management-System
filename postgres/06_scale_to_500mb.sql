@@ -1,14 +1,14 @@
 -- ============================================================
--- Optional PostgreSQL scale-up experiment: target database size 250 MB
+-- Optional PostgreSQL scale-up experiment: target database size 500 MB
 -- Run ONLY after 01_schema.sql through 05_performance.sql.
 -- This does not change the 100,000-row baseline benchmark script.
 --
 -- It appends realistic synthetic enrollment audit events in small batches
--- until the CURRENT database reaches at least 250 MB.
--- Safe to rerun: if the database is already >= 250 MB, no rows are added.
+-- until the CURRENT database reaches at least 500 MB.
+-- Safe to rerun: if the database is already >= 500 MB, no rows are added.
 --
 -- Run in the intended project database, for example:
---   psql -U postgres -d ums_clean -f postgres/06_scale_to_250mb.sql
+--   psql -U postgres -d ums_clean -f postgres/06_scale_to_500mb.sql
 --
 -- This is an optional size/scalability demonstration, not a replacement
 -- for the required 100,000-row performance experiment.
@@ -16,7 +16,7 @@
 
 DO $$
 DECLARE
-    target_bytes BIGINT := 250 * 1024 * 1024;
+    target_bytes BIGINT := 500 * 1024 * 1024;
     batch_size   INTEGER := 5000;
     next_seq     BIGINT;
     inserted     INTEGER;
@@ -70,7 +70,7 @@ BEGIN
                 'source', CASE WHEN g % 2 = 0 THEN 'web' ELSE 'mobile' END,
                 'sequence_number', g,
                 'priority', CASE WHEN g % 10 = 0 THEN 'high' ELSE 'normal' END,
-                'batch', 'scale-up-250mb',
+                'batch', 'scale-up-500mb',
                 'audit_context', repeat(md5(g::TEXT), 8)
             )
         FROM generate_series(next_seq, next_seq + batch_size - 1) AS s(g);

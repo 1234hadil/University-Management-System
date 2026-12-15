@@ -1,5 +1,5 @@
 # University Management System
-## Advanced Databases – Polyglot Persistence Capstone Project
+## Advanced Databases â€“ Polyglot Persistence Capstone Project
 
 A university management application demonstrating **PostgreSQL** as the primary relational database and **Neo4j** as a graph database.
 
@@ -10,8 +10,8 @@ The project manages students, professors, departments, courses, course assignmen
 | Item | Details |
 |---|---|
 | Course | Advanced Databases |
-| Academic Year | 2026–2027 |
-| Institution | Université Constantine 2 – Abdelhamid Mehri |
+| Academic Year | 2026â€“2027 |
+| Institution | UniversitÃ© Constantine 2 â€“ Abdelhamid Mehri |
 | Instructor | Dr. Zakaria Benmounah |
 | Authors | Hadil Bouzid, Draoui Rihab |
 | Domain | University Management System |
@@ -39,25 +39,25 @@ The project manages students, professors, departments, courses, course assignmen
 
 ```text
 University-Management-System/
-├── README.md
-├── Project_CheckList.md
-├── postgres/
-│   ├── 01_schema.sql
-│   ├── 02_seed_data.sql
-│   ├── 03_advanced_features.sql
-│   ├── 04_security.sql
-│   ├── 05_performance.sql
-│   └── 06_scale_to_250mb.sql   # optional size/scalability experiment
-├── neo4j/
-│   ├── 01_constraints.cypher
-│   ├── 02_nodes.cypher
-│   ├── 03_relationships.cypher
-│   └── 04_queries.cypher
-├── report/
-│   └── final_report.md
-├── presentation/
-│   └── presentation.md
-└── screenshots/
+â”œâ”€â”€ README.md
+â”œâ”€â”€ Project_CheckList.md
+â”œâ”€â”€ postgres/
+â”‚   â”œâ”€â”€ 01_schema.sql
+â”‚   â”œâ”€â”€ 02_seed_data.sql
+â”‚   â”œâ”€â”€ 03_advanced_features.sql
+â”‚   â”œâ”€â”€ 04_security.sql
+â”‚   â”œâ”€â”€ 05_performance.sql
+â”‚   â””â”€â”€ 06_scale_to_500mb.sql   # optional size/scalability experiment
+â”œâ”€â”€ neo4j/
+â”‚   â”œâ”€â”€ 01_constraints.cypher
+â”‚   â”œâ”€â”€ 02_nodes.cypher
+â”‚   â”œâ”€â”€ 03_relationships.cypher
+â”‚   â””â”€â”€ 04_queries.cypher
+â”œâ”€â”€ report/
+â”‚   â””â”€â”€ final_report.md
+â”œâ”€â”€ presentation/
+â”‚   â””â”€â”€ presentation.md
+â””â”€â”€ screenshots/
 ```
 
 ## PostgreSQL implementation
@@ -95,7 +95,7 @@ An `enrollment_events` table with 100,000 records was used to examine B-tree, GI
 
 ### Optional PostgreSQL size/scalability experiment
 
-The required performance baseline remains the 100,000-row experiment above. To demonstrate a larger PostgreSQL database, run `postgres/06_scale_to_250mb.sql` only after scripts 01–05. It appends synthetic enrollment audit events in batches until the current database reaches at least 250 MiB, then runs `ANALYZE` and reports the resulting size and row count. It is separate from the baseline benchmark and is safe to rerun after the target has been reached. The script must be run against the intended project database.
+The required performance baseline remains the 100,000-row experiment above. To demonstrate a larger PostgreSQL database, run `postgres/06_scale_to_500mb.sql` only after scripts 01â€“05. It appends synthetic enrollment audit events in batches until the current database reaches at least 500 MiB, then runs `ANALYZE` and reports the resulting size and row count. It is separate from the baseline benchmark and is safe to rerun after the target has been reached. The script must be run against the intended project database.
 
 Neo4j is intentionally left at its natural graph size; no artificial padding is added.
 
@@ -135,7 +135,7 @@ postgres/05_performance.sql
 
 From `psql`, use `\\i path/to/file.sql` for each script. The performance script creates and populates 100,000 rows; do not rerun it on an already populated database. Do not rerun the seed script on an already populated database.
 
-For the optional 250 MiB scale-up experiment, run `postgres/06_scale_to_250mb.sql` once against the target database after the baseline scripts. This operation adds data; it does not delete or rebuild existing records.
+For the optional 500 MiB scale-up experiment, run `postgres/06_scale_to_500mb.sql` once against the target database after the baseline scripts. This operation adds data; it does not delete or rebuild existing records.
 
 Open [Neo4j Browser](http://localhost:7474), select database `neo4j`, and run the Cypher files in this order: `01_constraints.cypher`, `02_nodes.cypher`, `03_relationships.cypher`, and `04_queries.cypher`.
 
@@ -159,4 +159,4 @@ The repository provides the scripts, but environment preparation is manual; a de
 
 - [PostgreSQL Documentation](https://www.postgresql.org/docs/)
 - [Neo4j Cypher Manual](https://neo4j.com/docs/cypher-manual/current/)
-- Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026–2027.
+- Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026â€“2027.

@@ -372,3 +372,8 @@ The following screenshots provide visual evidence of the implementation and test
 - PostgreSQL Documentation. https://www.postgresql.org/docs/
 - Neo4j Cypher Manual. https://neo4j.com/docs/cypher-manual/current/
 - Course laboratory material and project specification.  Advanced Databases Course Materials and Polyglot Persistence Capstone Project Specification, 2026–2027.
+
+
+## Optional Citus Bonus — Status
+
+The optional Citus bonus is not included as a completed experiment. The current repository does not contain the official course Docker Compose configuration or a Citus profile, and no distributed table or single-node-versus-distributed benchmark has been executed. The bonus must only be added using the instructor-provided course lab configuration, then validated with the prescribed startup command and recorded query measurements.

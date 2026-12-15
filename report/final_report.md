@@ -13,7 +13,7 @@
 
 This project designs and implements a University Management System using a polyglot persistence approach. PostgreSQL is the primary relational database and stores structured university data, including departments, students, professors, courses, teaching assignments, enrollments, and grades. Neo4j provides a graph representation for relationship-oriented operations such as course enrollment, professor teaching assignments, and prerequisite traversal.
 
-The PostgreSQL implementation demonstrates relational integrity, a composite data type, an array column, PL/pgSQL functions, a trigger, a stored procedure, views, a materialized view, database roles, and Row-Level Security (RLS). A capacity-aware registration procedure uses row-level locking to coordinate concurrent registration attempts. A performance experiment uses 100,000 generated event records to evaluate B-tree and GIN indexes.
+The PostgreSQL implementation demonstrates relational integrity, a composite data type, an array column, PL/pgSQL functions, a trigger, a stored procedure, views, a materialized view, database roles, and Row-Level Security (RLS). A capacity-aware registration procedure uses row-level locking to coordinate concurrent registration attempts. The baseline performance experiment uses 100,000 generated event records to evaluate B-tree and GIN indexes. A separate optional scale-up experiment increased a clean test database from 32 MB to 501.58 MB using synthetic audit events.
 
 The observed execution plans after indexing show that PostgreSQL uses the appropriate indexes for the tested access patterns. The experiment illustrates how database indexes and data models can be selected according to workload requirements rather than forcing every operation into a single storage model.
 
@@ -284,13 +284,30 @@ These clean-test measurements are separate from the earlier lab measurements in 
 
 The clean-environment rebuilds passed for both database systems. The test containers were isolated from the original development databases.
 
+### 8.7 Optional PostgreSQL Database Scale-Up Experiment
+
+In addition to the required 100,000-row index benchmark, an optional capacity experiment was performed on the clean PostgreSQL database `ums_clean` using `postgres/06_scale_to_500mb.sql`. This is a separate experiment: the baseline benchmark and its query timings remain based on the original 100,000-event workload.
+
+The scale-up script appended synthetic enrollment audit/event records in batches of 5,000 rows. It did not replace or delete the existing baseline records. The recorded database-size progression was:
+
+| Checkpoint | Database size |
+|---|---:|
+| Initial clean database | 32 MB |
+| Intermediate checkpoint | 252.17 MB |
+| Final database size | 501.58 MB (displayed as 502 MB) |
+
+At the final checkpoint, the `enrollment_events` table contained **930,000 rows** in total. The table and its indexes occupied approximately **493 MB**. PostgreSQL reported the overall database size as **501.58 MB** (rounded display: **502 MB**).
+
+The added records are synthetic audit/event data generated for testing. They are not real student records and do not represent 930,000 students or enrollments. The purpose of this optional experiment is to demonstrate controlled database growth and storage behavior at approximately 500 MiB. The 100,000-row benchmark in Sections 8.1–8.6 remains the reference dataset for the index-performance measurements.
+
+
 ## 9. Discussion
 
 The implementation demonstrates how relational and graph databases can serve different requirements in one application domain. PostgreSQL provides integrity constraints, transactional logic, procedural features, and security controls. Neo4j provides a natural model for traversing connected entities and prerequisite paths.
 
 The performance experiment demonstrates that appropriate index types are selected by PostgreSQL for the tested access patterns. It also highlights the importance of evaluating actual query plans rather than assuming an index will always be selected.
 
-The implementation has limitations. The demonstration dataset is small for the main relational entities, although the event table contains 100,000 rows for performance testing. The graph prerequisite edges are illustrative. The RLS policy is intentionally limited and requires a trusted identity mechanism for production use. The registration capacity guarantee assumes that registration writes go through the stored procedure.
+The implementation has limitations. The demonstration dataset is small for the main relational entities. The baseline event table contains 100,000 rows for index-performance testing; the separate optional scale-up run increased the synthetic event table to 930,000 rows in a 501.58 MB database. The graph prerequisite edges are illustrative. The RLS policy is intentionally limited and requires a trusted identity mechanism for production use. The registration capacity guarantee assumes that registration writes go through the stored procedure.
 
 ## 10. Conclusion
 

@@ -65,13 +65,14 @@ Université Constantine 2 – Abdelhamid Mehri · 2026–2027
 - Six project queries were executed successfully.
 
 ## Slide 10 — Performance evaluation
-- Benchmark table: `enrollment_events` with 100,000 records.
-- Indexes: B-tree on event date, GIN on tags, and composite B-tree on student/year/date.
-- Date-filter query: 5.960 ms before indexing and 1.783 ms after indexing.
-- This measured query was about 70.1% faster in the observed test; before-index timings for the other two queries were not captured.
+- **Baseline index benchmark:** `enrollment_events` with 100,000 records; B-tree on event date, GIN on tags, and composite B-tree on student/year/date.
+- Date-filter query: 5.960 ms before indexing and 1.783 ms after indexing (about 70.1% lower execution time in this run).
+- Before-index timings for the other two lab queries were not captured; no improvement percentage is claimed for them.
+- **Separate optional scale-up:** database size grew from 32 MB to 501.58 MB (502 MB displayed), with 930,000 total synthetic event rows, inserted gradually in 5,000-row batches.
+- Scale-up data is synthetic audit/event data, not real student data; it is separate from the 100,000-row baseline benchmark.
 
 ## Slide 11 — Validation and limitations
-- PostgreSQL scripts and advanced features were exercised in the lab and an isolated test database.
+- PostgreSQL scripts and advanced features were exercised in the lab and an isolated test database. The optional scale-up test reached 501.58 MB; baseline performance figures still refer to the 100,000-row benchmark.
 - Neo4j node counts, relationship counts, constraints, and six queries were checked.
 - Security is a teaching demonstration: production requires trusted authentication and broader RLS coverage.
 - Reproducibility requires manual environment preparation; a dedicated Docker Compose deployment is not provided.
@@ -80,7 +81,7 @@ Université Constantine 2 – Abdelhamid Mehri · 2026–2027
 - PostgreSQL provides reliable relational storage and transactional operations.
 - Neo4j complements it with relationship-centric queries and graph traversal.
 - Indexing reduced the measured date-filter query time in the test dataset.
-- Future work: stronger authentication, broader security policies, synchronization, and larger benchmarks.
+- Future work: stronger authentication, broader security policies, synchronization, and repeated benchmark runs.
 - Thank you — Questions?
 
 ## Suggested live demonstration order
